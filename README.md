@@ -1,19 +1,21 @@
-````
 # ModernChat
 
-ModernChat is a modern, lightweight and framework-compatible chat theme for FiveM that enhances the existing chat resource without replacing it.
+ModernChat is a lightweight, modern and framework-compatible chat theme for FiveM that enhances the existing chat resource without replacing it.
 
 ## Features
 
 - Modern chat interface with animated messages
 - Character names and headshots
-- Multiple framework integrations
+- Standalone and multi-framework support
 - Colour-coded chat channels
+- Consecutive message grouping
+- Message timestamps and unique IDs
 - Local roleplay commands
 - Anonymous messaging through The Grapevine
-- Message reporting and moderation
-- Local player muting
+- Player muting and unmuting
+- Message reporting and deletion
 - Admin announcements with notification sounds
+- Admin chat clearing
 - Message cooldowns and duplicate prevention
 - Optional profanity filtering
 - Discord logging with styled embeds
@@ -29,32 +31,28 @@ ensure chat
 ensure modern_chat
 ```
 
-## Framework Integration
+## Framework Support
 
-ModernChat supports the following frameworks:
+Select your preferred framework by adding the corresponding convar to your `server.cfg`.
 
 | Framework | Convar |
 |---|---|
-| Standalone | `standalone` |
-| QBCore | `qbcore` |
-| NDCore | `ndcore` |
-| Custom | `custom` |
+| Standalone | `set chat_framework "standalone"` |
+| QBCore | `set chat_framework "qbcore"` |
+| NDCore | `set chat_framework "ndcore"` |
+| Custom | `set chat_framework "custom"` |
 
-Select your framework in `server.cfg`:
+Standalone mode uses the player's FiveM username. Supported frameworks use the player's character name.
 
-```cfg
-set chat_framework "standalone"
-```
-
-Standalone mode uses the player's FiveM username.
-
-For custom frameworks, edit `getCustomName()` in `exports.lua` to retrieve character names using your framework's identity system.
+For custom framework integration, modify the `getCustomName()` function in `exports.lua` to retrieve character names from your framework.
 
 Ensure your framework starts before ModernChat.
 
 ## Discord Integration
 
-ModernChat supports separate webhooks for chat logs and player reports, with styled embeds containing character names, message IDs, timestamps and report information.
+ModernChat supports separate Discord webhooks for message logs and player reports. Both use styled embeds containing relevant message information, character names, message IDs and timestamps.
+
+Add the following convars to your `server.cfg`:
 
 ```cfg
 set chat_webhook ""
@@ -66,13 +64,15 @@ set chat_webhook_debug 0
 
 | Convar | Description |
 |---|---|
-| `chat_webhook` | Message logging webhook URL |
-| `chat_reports_webhook` | Message reporting webhook URL |
-| `chat_webhook_icon` | Public URL to your server logo |
-| `chat_webhook_brand` | Branding displayed on Discord embeds |
-| `chat_webhook_debug` | Enable webhook diagnostics |
+| `set chat_webhook ""` | Message logging webhook URL |
+| `set chat_reports_webhook ""` | Message reporting webhook URL |
+| `set chat_webhook_icon ""` | Public image URL for your server logo |
+| `set chat_webhook_brand "ModernChat"` | Branding displayed on Discord embeds |
+| `set chat_webhook_debug 0` | Webhook performance diagnostics (0 = disabled, 1 = enabled) |
 
 Discord integration is optional. Leave the webhook URLs empty to disable it.
+
+Keep webhook URLs private and use `set` rather than `setr` or `sets`.
 
 ## Commands
 
@@ -101,16 +101,18 @@ add_ace group.admin command.delmsg allow
 | Permission | Access |
 |---|---|
 | `command.admin` | Admin announcements and chat clearing |
-| `command.delmsg` | Message deletion and incoming reports |
+| `command.delmsg` | Message deletion and incoming player reports |
 
 ## Configuration
 
-Additional settings can be modified in `config.lua`, including:
+Additional settings can be modified in `config.lua`.
 
 - Maximum message length
 - Message cooldowns
+- Anonymous message cooldowns
 - Duplicate message prevention
-- Profanity filtering
+- Message grouping
+- Profanity filtering and prohibited words
 - Roleplay proximity distance
 - Overhead action duration
 - Notification sounds
@@ -129,7 +131,7 @@ local name = exports.modern_chat:GetCharacterName(source)
 
 ### Send a Message
 
-Send a formatted message to a specific player or all players.
+Send a formatted message to a specific player or all connected players.
 
 ```lua
 exports.modern_chat:addMessage(-1, {
@@ -137,6 +139,8 @@ exports.modern_chat:addMessage(-1, {
     args = { 'Welcome to the server!' }
 })
 ```
+
+Use `-1` to broadcast a message to all players or provide a player's server ID to send it privately.
 
 ### Register a Message Hook
 
@@ -156,4 +160,3 @@ end)
 ## Author
 
 Developed by **Mascotte45**.
-````
