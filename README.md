@@ -1,5 +1,7 @@
 # ModernChat
 
+![Preview](https://gcdnb.pbrd.co/images/q9O9IS7DQmaE.png)
+
 ModernChat is a modern, lightweight chat theme for FiveM, designed to enhance the default chat interface with improved visuals, roleplay features and moderation tools.
 
 ## Features
