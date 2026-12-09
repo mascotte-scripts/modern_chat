@@ -1,0 +1,28 @@
+CHAT_CONFIG = {
+    MAX_LENGTH = 150,
+    MESSAGE_COOLDOWN_MS = 2000,
+    ANONYMOUS_MESSAGE_COOLDOWN_MS = 10000,
+    DUPLICATE_MESSAGE_WINDOW_MS = 30000,
+    GROUP_WINDOW_MS = 30000,
+    SOUNDS_ENABLED_BY_DEFAULT = false,
+    ADMIN_ALERT_SOUND = {
+        NAME = 'Text_Arrive_Tone',
+        SET = 'Phone_SoundSet_Default'
+    },
+    FILTER_PROFANITY = false,
+    PROFANITY_WORDS = {
+        'fuck',
+        'shit',
+        'cunt'
+    },
+    MODERATION_HISTORY_LIMIT = 1000,
+    REPORT_COOLDOWN_MS = 15000,
+    REPORT_MAX_LENGTH = 150,
+    VISIBLE_TIME_MS = 5000,
+    MAX_HISTORY = 100,
+    ENABLE_OOC = true,
+    ROLEPLAY_DISTANCE = 15.0,
+    ME_DISPLAY_TIME_MS = 7000,
+    PORTRAIT_DEBUG = false,
+    DEFAULT_MESSAGE_TYPE = 'message'
+}

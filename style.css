@@ -1,0 +1,127 @@
+/* The stock chat owns the window, input, history, focus and commands. */
+#app { --css-chat-width: max(min(21.6vw, 432px), min(216px, 94vw)); font-family: Arial, Helvetica, sans-serif; color: #f5f6fa; }
+#app .chat-window { top: 3.5vh !important; left: 2.2vw !important; width: var(--css-chat-width) !important; height: 35vh !important; max-width: none; background: transparent !important; }
+#app .chat-messages { box-sizing: border-box; height: 100%; margin: 0; padding: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; font-size: clamp(15px, .95vw, 19px); }
+#app .chat-messages::-webkit-scrollbar { display: none; }
+#app .msg { --accent: #d7dce5; --tint: 25, 28, 35; box-sizing: border-box; margin: 0 0 8px; padding: 12px 15px; border-left: 3px solid var(--accent); border-radius: 6px; background: rgba(var(--tint), .77); box-shadow: 0 2px 6px #0003; line-height: 1.35; overflow-wrap: anywhere; position: relative; }
+#app .msg, #app .msg * { font-family: Arial, Helvetica, sans-serif; }
+#app .msg .multiline, #app .msg.multiline { margin-left: 0; text-indent: 0; white-space: pre-wrap; }
+#app .msg:has(.css-ooc) { --accent: #63cbff; --tint: 16, 43, 62; }
+#app .msg:has(.css-toxic) { --accent: #ff666d; --tint: 74, 25, 31; }
+#app .msg:has(.css-system), #app .msg:has(.css-txadmin) { --accent: #f8c46c; --tint: 65, 48, 21; }
+#app .msg:has(.css-me) { --accent: #e6a1ff; --tint: 49, 29, 65; }
+#app .msg:has(.css-do) { --accent: #82e1be; --tint: 23, 58, 49; }
+#app .msg:has(.css-admin) { --accent: #ffcd72; --tint: 70, 43, 13; background: rgba(var(--tint), .91); border-left-width: 4px; }
+#app .msg:has(.css-anon) { --accent: #c9a0ff; --tint: 46, 26, 69; background: rgba(var(--tint), .86); }
+#app .msg:has(.css-report) { --accent: #ff9a76; --tint: 72, 32, 24; background: rgba(var(--tint), .94); border-left-width: 4px; }
+.css-card { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+.css-card.css-admin, .css-card.css-anon, .css-card.css-report { flex-wrap: wrap; }
+.css-card.css-admin .css-content, .css-card.css-anon .css-content, .css-card.css-report .css-content { flex-basis: 100%; }
+.css-tag { flex: 0 0 auto; color: var(--accent); font-size: .78em; font-weight: 700; letter-spacing: .04em; }
+.css-content { flex: 1 1 0; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.css-author, .css-author span { font-weight: 700; color: var(--accent) !important; }
+.css-meta { display: flex; justify-content: flex-end; gap: 6px; font-size: .75em; color: #d0d5df; margin-top: 3px; }
+.css-id { color: #a7afbc; }
+#app .msg.css-grouped { margin-top: -5px; padding-top: 7px; padding-bottom: 7px; }
+#app .msg.css-grouped .css-author, #app .msg.css-grouped .css-tag, #app .msg.css-grouped .css-avatar { display: none; }
+.css-avatar { flex: 0 0 auto; width: 2em; height: 2em; display: grid; place-items: center; border-radius: 5px; background: #ffffff17; color: var(--accent); font-size: .8em; font-weight: 700; overflow: hidden; }
+.css-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+#app .msg.css-incoming { animation: css-slide-in .85s cubic-bezier(.35,.65,.25,1) both; }
+@keyframes css-slide-in { from { transform: translateX(calc(-100% - 2.2vw - 12px)); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { #app .msg.css-incoming { animation: none; } }
+#app .msg.css-suppressed, #app .msg:has(.css-control) { display: none !important; }
+/* Keep only recent announcements/reports visible when the native chat is hidden. */
+#app .chat-window.hidden:has(.css-priority:not(.css-suppressed)) { opacity: 1 !important; transition: none !important; }
+#app .chat-window.hidden:has(.css-priority:not(.css-suppressed)) .msg:not(.css-priority) { display: none !important; }
+#app .chat-input { top: calc(38.5vh + 11px) !important; left: 2.2vw !important; width: var(--css-chat-width) !important; max-width: none; font-size: clamp(15px, .95vw, 19px); }
+#app .chat-input > .input { box-sizing: border-box; align-items: center; padding: 8px 10px; background: #141820e6; border: 1px solid #ffffff26; border-radius: 6px; }
+#app .chat-input .prefix { color: #b6c3d8; font-size: 1.1em; padding: 0 5px; line-height: 1.35; }
+#app .chat-input textarea { min-width: 0; font: inherit; line-height: 1.35; color: #fff; padding: 5px; resize: none; background: transparent; }
+#app .chat-input .suggestions { margin-top: 4px; padding: 0; background: transparent; font-size: .9em; }
+#app .chat-input .suggestion { background: #171d28ed; padding: 7px 10px; border-radius: 4px; margin-bottom: 3px; overflow-wrap: anywhere; }
+#app .chat-input .help, #app .chat-input .disabled { color: #a7afbc; }
+#app .chat-hide-state { display: inline-block; padding: 7px 12px; margin-top: 8px; border-radius: 5px; background: #141820e6; color: #d7dce5; font-size: .85em; }
+
+/* Player names and message bodies share a column beside the portrait. */
+.css-card:has(.css-author) .css-content {
+    display: block;
+}
+.css-author {
+    display: block;
+    font-size: .9em;
+    margin-bottom: 4px;
+}
+.css-body {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* DO uses a clipboard icon in place of its text label. */
+.css-do .css-tag {
+    position: relative;
+    display: inline-flex;
+    justify-content: center;
+    width: 16px;
+    height: 18px;
+    font-size: 0;
+    margin-top: 2px;
+}
+.css-do .css-tag::before {
+    content: '';
+    box-sizing: border-box;
+    width: 13px;
+    height: 16px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    background:
+        linear-gradient(currentColor, currentColor) center 5px / 6px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) center 8px / 6px 1px no-repeat,
+        linear-gradient(currentColor, currentColor) center 11px / 6px 1px no-repeat;
+}
+.css-do .css-tag::after {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 5px;
+    width: 6px;
+    height: 4px;
+    border-radius: 1px;
+    background: currentColor;
+}
+
+/* Grapevine icon, drawn in CSS for NUI compatibility. */
+.css-anon .css-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.css-anon .css-tag::before {
+    content: '';
+    display: inline-block;
+    width: 16px;
+    height: 19px;
+    background:
+        linear-gradient(currentColor, currentColor) 7px 0 / 2px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 1px 5px / 5px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 6px 5px / 5px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 11px 5px / 5px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 3.5px 9.5px / 5px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 8.5px 9.5px / 5px 5px,
+        radial-gradient(circle, currentColor 65%, transparent 75%) 6px 14px / 5px 5px;
+    background-repeat: no-repeat;
+}
+.css-anon .css-content {
+    padding-left: 24px;
+    box-sizing: border-box;
+}
+#app .msg.css-grouped .css-card:has(.css-avatar) .css-content {
+    padding-left: calc(1.6em + 8px);
+}
+#app .msg.css-grouped .css-do:has(.css-avatar) .css-content {
+    padding-left: calc(1.6em + 32px);
+}
+/* The generic grouped rule is more specific than the channel icon rule. */
+#app .msg.css-grouped .css-tag {
+    display: none;
+}
